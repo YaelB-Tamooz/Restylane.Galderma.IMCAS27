@@ -5,7 +5,8 @@
  */
 FTM.View = (function () {
   const cfg = FTM.config;
-  const isWall = new URLSearchParams(location.search).get('view') === 'wall';
+  const isWall = new URLSearchParams(location.search).get('view') === 'wall' || location.hash === '#wall';
+  window.addEventListener('hashchange', () => location.reload());
   const screen = document.getElementById('screen');
   const viewport = document.getElementById('viewport');
 
