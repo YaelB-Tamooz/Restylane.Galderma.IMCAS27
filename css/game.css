@@ -1,7 +1,7 @@
 /* Restylane — Find the Match. All px values are Figma design units (screen = 1147.5 × 2040). */
 :root {
   --navy: #052c47;
-  --dim: rgba(5, 44, 71, 0.82);   /* #052c47d1 */
+  --dim: rgba(5, 44, 71, 0.6);    /* lighter than Figma #052c47d1 (0.82), per review */
   --ease: cubic-bezier(.22, .8, .24, 1);
 }
 
@@ -38,7 +38,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 #tabs, .game, .timesup-under, .zero { transition: filter .45s var(--ease); }
 #screen[data-state="correct"] :is(#tabs, .game),
 #screen[data-state="wrong"] :is(#tabs, .game),
-#screen[data-state="timesup"] :is(#tabs, .timesup-under, .zero) { filter: blur(14px); }
+#screen[data-state="timesup"] :is(#tabs, .timesup-under, .zero) { filter: blur(5px); }
 .fx         { z-index: 4; }
 .timesup    { z-index: 4; }
 .stop-clock { z-index: 4; }
