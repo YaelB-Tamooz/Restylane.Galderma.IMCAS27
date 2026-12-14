@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="119.975" height="119.975" viewBox="0 0 119.975 119.975" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 39573">
+<g id="Rectangle 23894">
+<path d="M21.783 10.3922L12.985 18.7732L59.3299 60.5783L99.3091 109.392L108.107 101.011L63.1854 57.3779L21.783 10.3922Z" fill="white"/>
+<mask id="stroke0_0_4" maskUnits="userSpaceOnUse" x="1.7839" y="-0.918162" width="117.527" height="121.405" fill="black">
+<rect fill="white" x="1.7839" y="-0.918162" width="117.527" height="121.405"/>
+<path d="M21.783 10.3922L12.985 18.7732L59.3299 60.5783L99.3091 109.392L108.107 101.011L63.1854 57.3779L21.783 10.3922Z"/>
+</mask>
+<path d="M21.783 10.3922L12.985 18.7732L59.3299 60.5783L99.3091 109.392L108.107 101.011L63.1854 57.3779L21.783 10.3922Z" stroke-width="14.4226" stroke="white" mask="url(#stroke0_0_4)"/>
+</g>
+<g id="Rectangle 23895">
+<path d="M109.583 21.0836L101.202 12.2856L59.3965 58.6305L10.5826 98.6097L18.9635 107.408L62.5968 62.486L109.583 21.0836Z" fill="white"/>
+<mask id="stroke1_0_4" maskUnits="userSpaceOnUse" x="-0.51183" y="1.0845" width="121.405" height="117.527" fill="black">
+<rect fill="white" x="-0.51183" y="1.0845" width="121.405" height="117.527"/>
+<path d="M109.583 21.0836L101.202 12.2856L59.3965 58.6305L10.5826 98.6097L18.9635 107.408L62.5968 62.486L109.583 21.0836Z"/>
+</mask>
+<path d="M109.583 21.0836L101.202 12.2856L59.3965 58.6305L10.5826 98.6097L18.9635 107.408L62.5968 62.486L109.583 21.0836Z" stroke-width="14.4226" stroke="white" mask="url(#stroke1_0_4)"/>
+</g>
+</g>
+</svg>

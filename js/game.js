@@ -1,0 +1,345 @@
+/*
+ * Restylane "Find the Match" — game flow.
+ * screensaver → onboarding → countdown → game (wrong / correct) → time's up → summary → summary (matches) → screensaver
+ */
+(function () {
+  const cfg = FTM.config;
+  const T = cfg.timing;
+  const W = cfg.screen.width;
+  const Lights = FTM.Lights;
+  const screen = document.getElementById('screen');
+  const $ = sel => screen.querySelector(sel);
+  const byId = Object.fromEntries(cfg.products.map(p => [p.id, p]));
+
+  // Dash centres relative to the frame centre (Figma "Group 2": 9 dashes)
+  const DASHES = [-222.05, -164.91, -107.4, -49.89, 7.25, 64.39, 121.9, 179.41, 236.55];
+  const DASH_W = [49.399, 50.136, 50.136, 50.136, 49.399, 50.136, 50.136, 50.136, 49.399];
+
+  // ---------- timers ----------
+  let timers = [];
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
+
+  // ---------- tabs ----------
+  const tabs = {};
+  cfg.products.forEach(p => {
+    const el = document.createElement('div');
+    el.className = `tab ${p.side}`;
+    el.style.top = p.top + 'px';
+    el.style.height = p.height + 'px';
+    el.style.setProperty('--c', p.color);
+    el.innerHTML = `<div class="fill"></div><img class="xdis" src="assets/svg/x-disabled.svg" alt=""><div class="hit"></div>`;
+    const x = el.querySelector('.xdis');
+    x.style.top = (104.2 - 40.221) + 'px';
+    x.style[p.side] = (66.2 - 40.221) + 'px';
+    el.querySelector('.hit').addEventListener('pointerdown', e => { e.preventDefault(); onTap(p.id); });
+    $('#tabs').appendChild(el);
+    tabs[p.id] = el;
+  });
+  function setTabs(mode, opts = {}) {
+    cfg.products.forEach(p => {
+      const el = tabs[p.id];
+      const w = mode === 'idle' ? p.w.idle : mode === 'countdown' ? p.w.countdown : mode === 'big' ? 151 : 140;
+      el.style.width = w + 'px';
+      el.classList.toggle('glow', !!opts.glow);
+    });
+  }
+  const resetDisabled = () => Object.values(tabs).forEach(t => t.classList.remove('disabled', 'shake'));
+
+  // ---------- dashes ----------
+  function buildDashes(container, shift) {
+    container.innerHTML = '';
+    return DASHES.map((c, i) => {
+      const d = document.createElement('i');
+      d.className = 'dash';
+      d.style.width = DASH_W[i] + 'px';
+      d.style.left = (292.5 + 0.25 + c - DASH_W[i] / 2 + (shift || 0)) + 'px';
+      container.appendChild(d);
+      return d;
+    });
+  }
+  const gameDashes = buildDashes($('.card .dashes'));
+  const sumDashes = buildDashes($('.sum-card .dashes'), 4);
+  const fillDashes = (list, n) => list.forEach((d, i) => d.classList.toggle('done', i < n));
+  screen.querySelectorAll('.total').forEach(e => (e.textContent = cfg.indicationsPerRound));
+
+  // ---------- state / layers ----------
+  const LAYERS = {
+    screensaver: ['screensaver'],
+    onboarding: ['onboarding'],
+    countdown: ['countdown'],
+    game: ['game'],
+    wrong: ['game', 'fx'],
+    correct: ['game', 'fx'],
+    timesup: ['timesup-under', 'timesup'],
+    summary: ['summary'],
+    summary2: ['summary'],
+  };
+  function go(state) {
+    screen.dataset.state = state;
+    const on = LAYERS[state] || [];
+    screen.querySelectorAll('.layer').forEach(l => {
+      const name = [...l.classList].find(c => c !== 'layer' && c !== 'on' && LAYERS && Object.values(LAYERS).flat().includes(c));
+      l.classList.toggle('on', on.includes(name));
+    });
+  }
+
+  // ---------- round data ----------
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function buildQueue() {
+    if (cfg.demoIndication) return cfg.indications.filter(i => i.id === cfg.demoIndication);
+    return [...shuffle(cfg.indications.filter(i => i.group === 'main')), ...shuffle(cfg.indications.filter(i => i.group === 'extra'))];
+  }
+  let queue = [], index = 0, score = 0, matches = [];
+
+  // ---------- clock ----------
+  const pie = $('.timer-pie');
+  const num = $('.timer-num');
+  const CX = 79.3881, CY = 106.222, R = 51.9665;
+  function drawPie(f) {
+    if (f >= 0.9999) { pie.setAttribute('d', `M${CX} ${CY - R}A${R} ${R} 0 1 0 ${CX} ${CY + R}A${R} ${R} 0 1 0 ${CX} ${CY - R}Z`); return; }
+    if (f <= 0) { pie.setAttribute('d', ''); return; }
+    const theta = (1 - f) * 2 * Math.PI;            // empty part grows clockwise from 12 o'clock
+    const x = CX + R * Math.sin(theta), y = CY - R * Math.cos(theta);
+    const large = f > 0.5 ? 1 : 0;
+    pie.setAttribute('d', `M${CX} ${CY}L${CX} ${CY - R}A${R} ${R} 0 ${large} 0 ${x.toFixed(3)} ${y.toFixed(3)}Z`);
+  }
+  let endAt = 0, raf = 0, running = false;
+  function startClock() {
+    endAt = performance.now() + T.roundSeconds * 1000; running = true;
+    const tick = () => {
+      if (!running) return;
+      const left = Math.max(0, endAt - performance.now()) / 1000;
+      num.textContent = String(Math.ceil(left)).padStart(2, '0');
+      drawPie(left / T.roundSeconds);
+      if (left <= 0) { running = false; timesUp(); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  function stopClock() { running = false; cancelAnimationFrame(raf); }
+
+  // ---------- feedback (correct / wrong) ----------
+  const fx = $('.fx');
+  const fxHalo = $('.fx-halo'), fxTab = $('.fx-tab'), fxCheck = $('.fx-check'), fxX = $('.fx-x'), fxLogo = $('.fx-logo');
+  function box(el, s) {
+    el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; el.style.width = s.w + 'px'; el.style.height = s.h + 'px';
+    if (s.r) el.style.borderRadius = s.r;
+    el.style.setProperty('--rot', (s.rot || 0) + 'deg');
+    el.style.transform = s.rot ? `rotate(${s.rot}deg)` : '';
+  }
+  // geometry from Figma "game correct" / "game incorrect" (Kysse tab, left side), mirrored for the right side
+  function placeFx(p, kind) {
+    const right = p.side === 'right';
+    const mx = (x, w) => (right ? W - x - w : x);
+    const mr = r => (right ? -r : r);
+    const rad = right ? '8.5px 0 0 8.5px' : '0 8.5px 8.5px 0';
+    const t = p.top;
+    fx.style.setProperty('--c', p.color);
+    fx.classList.remove('match', 'wrong', 'on');
+    void fx.offsetWidth;
+    if (kind === 'match') {
+      box(fxHalo, { x: mx(-51, 253), y: t - 80, w: 253, h: 337, r: rad });
+      box(fxTab, { x: mx(0, 151), y: t - 26, w: 151, h: 228, r: rad });
+      const cx = right ? W - 105.3 : 105.3;
+      Object.assign(fxCheck.style, { left: cx - 86.9 + 'px', top: t + 84.5 - 77.34 + 'px', width: '173.797px', height: '154.674px' });
+      fxCheck.style.setProperty('--r', `rotate(${mr(-33.65)}deg)`);
+      fxCheck.style.transform = `rotate(${mr(-33.65)}deg)`;
+      const txt = $('.fx-text-match'); txt.style.left = '266px'; txt.style.top = t - 89 + 'px';
+      if (p.matchLogo) {
+        fxLogo.src = p.matchLogo.src; fxLogo.alt = p.name;
+        Object.assign(fxLogo.style, { left: '266px', top: t + 173 + 'px', width: p.matchLogo.w + 'px', height: p.matchLogo.h + 'px', visibility: 'visible' });
+      } else fxLogo.style.visibility = 'hidden';
+      fx.classList.add('match');
+    } else {
+      const hc = right ? W - 86.1 : 86.1, tc = right ? W - 79.5 : 79.5, xc = right ? W - 105.4 : 105.4;
+      box(fxHalo, { x: hc - 119.04, y: t + 87 - 168.5, w: 238.077, h: 337, r: '9px', rot: mr(12.27) });
+      box(fxTab, { x: tc - 75.5, y: t + 87 - 116, w: 151, h: 232, r: '8px', rot: mr(13.81) });
+      Object.assign(fxX.style, { left: xc - 59.99 + 'px', top: t + 90.5 - 59.99 + 'px', width: '119.975px', height: '119.975px' });
+      fxX.style.setProperty('--r', 'rotate(0deg)');
+      const txt = $('.fx-text-wrong'); txt.style.left = '276px'; txt.style.top = t - 37 + 'px';
+      fx.classList.add('wrong');
+    }
+    fx.classList.add('on');
+  }
+
+  // ---------- flow ----------
+  let busy = false;      // ignore taps during freezes / transitions
+  let current = null;    // current indication
+  let hidden = null;     // tab hidden while its feedback copy is shown
+
+  function screensaver() {
+    clearAll(); stopClock(); busy = false;
+    resetDisabled(); setTabs('idle');
+    go('screensaver');
+    Lights.resetClock();
+    let step = 0;
+    Lights.chase(cfg.chaseOrder, T.idleChaseMs, id => {
+      Object.entries(tabs).forEach(([k, el]) => el.classList.toggle('glow', k === id));
+      step++;
+      if (step % 2 === 0) cfg.products.forEach(p => (tabs[p.id].style.width = (step % 4 === 0 ? p.w.idle : p.w.countdown) + 'px'));
+    });
+  }
+
+  function onboarding() {
+    clearAll();
+    setTabs('idle');
+    go('onboarding');
+    Lights.allOff();
+    later(countdown, T.onboardingMs);
+  }
+
+  function countdown() {
+    clearAll();
+    setTabs('countdown');
+    resetDisabled();
+    go('countdown');
+    const digit = $('.cd-digit');
+    [3, 2, 1].forEach((n, i) => later(() => {
+      digit.textContent = n;
+      digit.classList.remove('pop'); void digit.offsetWidth; digit.classList.add('pop');
+      Lights.blinkAll(3, 90, 90, 'on');
+    }, i * T.countdownStepMs));
+    later(startGame, 3 * T.countdownStepMs);
+  }
+
+  function startGame() {
+    queue = buildQueue(); index = 0; score = 0; matches = [];
+    num.textContent = String(T.roundSeconds).padStart(2, '0'); drawPie(1);
+    setTabs('game');
+    go('game');
+    Lights.allOn();
+    showIndication();
+    startClock();
+  }
+
+  function showIndication() {
+    current = queue[index];
+    resetDisabled();
+    const el = $('.indication');
+    el.textContent = current.label;
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+    $('.card-count .n').textContent = index + 1;
+    fillDashes(gameDashes, index + 1);
+    busy = false;
+  }
+
+  function onTap(id) {
+    if (busy || screen.dataset.state !== 'game') return;
+    const tab = tabs[id];
+    if (tab.classList.contains('disabled')) return;
+    busy = true;
+    if (current.answers.includes(id)) correct(id); else wrong(id);
+  }
+
+  function hideTab(id) { hidden = tabs[id]; hidden.style.opacity = 0; }
+  function showTab() { if (hidden) hidden.style.opacity = ''; hidden = null; }
+
+  function wrong(id) {
+    const p = byId[id];
+    const tab = tabs[id];
+    tab.classList.remove('shake'); void tab.offsetWidth; tab.classList.add('shake');
+    Lights.blinkAll(2, 350, 350, 'on');
+    later(() => {
+      if (!running) return;
+      hideTab(id);
+      setTabs('big', { glow: true });
+      placeFx(p, 'wrong');
+      go('wrong');
+    }, 450);
+    later(() => {
+      if (!running) return;
+      showTab();
+      tab.classList.remove('shake');
+      tab.classList.add('disabled');
+      fx.classList.remove('on');
+      setTabs('game');
+      go('game');
+      busy = false;
+    }, T.wrongFreezeMs);
+  }
+
+  function correct(id) {
+    const p = byId[id];
+    score++;
+    matches.push({ indication: current, product: p });
+    hideTab(id);
+    setTabs('big', { glow: true });
+    placeFx(p, 'match');
+    go('correct');
+    Lights.only(id);
+    later(() => {
+      if (!running) return;
+      showTab();
+      fx.classList.remove('on');
+      index++;
+      if (index >= queue.length) { stopClock(); timesUp(); return; }   // demo build / list exhausted
+      setTabs('game');
+      go('game');
+      Lights.allOn();
+      showIndication();
+    }, T.correctMs);
+  }
+
+  function timesUp() {
+    clearAll(); stopClock(); busy = true; showTab();
+    fx.classList.remove('on');
+    setTabs('big');
+    go('timesup');
+    Lights.allOff();
+    later(summary, T.timesUpMs);
+  }
+
+  function summary() {
+    setTabs('game');
+    go('summary');
+    $('.sum-count .n').textContent = 0;
+    fillDashes(sumDashes, 0);
+    for (let i = 1; i <= score; i++) later(() => { fillDashes(sumDashes, i); $('.sum-count .n').textContent = i; }, 500 + i * 180);
+    buildTable();
+    Lights.pattern(cfg.summaryPattern, T.summaryPatternMs);
+    busy = false;
+    later(() => go('summary2'), T.summaryStepMs);
+    later(screensaver, T.summaryResetMs);
+  }
+
+  // Matches table (Figma "SUMMARY" second frame): 2 columns, rows of 137px
+  function buildTable() {
+    const t = $('.sum-table');
+    t.innerHTML = '';
+    if (!matches.length) return;
+    const rows = Math.ceil(matches.length / 2);
+    const top = 890, rowH = 137, left = 279, colW = 293, tableW = 585;
+    const add = (src, x, y, w, rot) => {
+      const img = new Image(); img.src = src; img.className = 'line'; img.alt = '';
+      Object.assign(img.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: '1px' });
+      if (rot) { img.style.transformOrigin = '0 0'; img.style.transform = 'rotate(90deg)'; }
+      t.appendChild(img);
+    };
+    for (let r = 0; r <= rows; r++) add('assets/svg/line5.svg', left, top + r * rowH, tableW);
+    [0, colW, tableW].forEach(dx => add('assets/svg/line7.svg', left + dx + 1, top, rows * rowH, true));
+    matches.forEach((m, i) => {
+      const cell = document.createElement('div');
+      cell.className = 'sum-cell';
+      cell.style.left = left + 27 + (i % 2) * 291 + 'px';
+      cell.style.top = top + 30 + Math.floor(i / 2) * rowH + 'px';
+      const label = document.createElement('p'); label.textContent = m.indication.label; cell.appendChild(label);
+      const L = m.product.summaryLogo;
+      if (L) { const img = new Image(); img.src = L.src; img.alt = m.product.name; img.width = L.w; img.height = L.h; cell.appendChild(img); }
+      t.appendChild(cell);
+    });
+  }
+
+  // ---------- buttons ----------
+  screen.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-action]');
+    if (!b) return;
+    e.preventDefault();
+    if (b.dataset.action === 'play' && screen.dataset.state === 'screensaver') onboarding();
+    if (b.dataset.action === 'again' && screen.dataset.state.startsWith('summary')) countdown();
+  });
+  document.querySelector('[data-dev="reset"]').addEventListener('click', screensaver);
+  window.addEventListener('contextmenu', e => e.preventDefault());
+
+  screensaver();
+})();

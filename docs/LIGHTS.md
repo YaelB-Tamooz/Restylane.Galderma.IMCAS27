@@ -1,0 +1,43 @@
+# Lightbox behaviour (draft for the Arduino team)
+
+Source: Figma storyboard ("UI" page, lightbox row). The game sends **one command per state change**; the controller runs the pattern itself.
+In the wall preview (`index.html?view=wall`), every command is listed live in the right-hand panel with its timestamp.
+
+## Lightboxes (IDs)
+
+| Left (top → bottom) | Right (top → bottom) |
+|---|---|
+| `defyne` | `shaype` |
+| `volyme` | `lyft` |
+| `kysse` | `classyc` |
+| `refyne` | `eyelight` |
+| | `skinboosters` |
+
+## Commands
+
+| Command | Meaning |
+|---|---|
+| `ALL_OFF` | all off |
+| `ALL_ON` | all on |
+| `ONLY {id}` | only this lightbox on |
+| `CHASE {order, intervalMs}` | one lightbox at a time, in `order`, looping |
+| `BLINK_ALL {times, onMs, offMs, then}` | all blink `times` times (off `offMs` → on `onMs`), then stay `on`/`off` |
+| `PATTERN {sets, intervalMs}` | alternate between sets of lightboxes, looping |
+
+Any new command cancels the previous pattern.
+
+## When they are sent
+
+| Game state | Command | Figma note |
+|---|---|---|
+| Screensaver | `CHASE` order defyne → volyme → kysse → refyne → skinboosters → eyelight → classyc → lyft → shaype, 1000 ms | "Looping animation per 1 sec – one by one" |
+| Onboarding | `ALL_OFF` | "All lightboxes off" |
+| Countdown, on each 3 / 2 / 1 | `BLINK_ALL {times:3, onMs:90, offMs:90, then:on}` | "All lightboxes blink fast per number appearance" |
+| Game | `ALL_ON` | "Lightboxes on" |
+| Wrong answer (3 s freeze) | `BLINK_ALL {times:2, onMs:350, offMs:350, then:on}` | "All lightboxes blink twice" |
+| Correct answer | `ONLY {id of the product}` | "Correct lightbox on" |
+| Next indication | `ALL_ON` | |
+| Time's up | `ALL_OFF` | "Lightbox off" |
+| Summary | `PATTERN` [defyne, kysse, shaype, classyc, skinboosters] ↔ [volyme, refyne, lyft, eyelight], 700 ms | "Round is over – animated lightbox" |
+
+Timings are first proposals and still need sign-off.
