@@ -199,8 +199,7 @@
   }
 
   function onboarding() {
-    clearAll(); stopWave();
-    setTabs('idle');
+    clearAll(); stopWave();          // tabs keep the widths the wave reached
     go('onboarding');
     Lights.allOff();
     later(countdown, T.onboardingMs);
