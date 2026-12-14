@@ -207,7 +207,7 @@
 
   function countdown() {
     clearAll();
-    setTabs('countdown');
+    setTabs('game');          // tabs still, same size as in the game
     resetDisabled();
     go('countdown');
     const digit = $('.cd-digit');
