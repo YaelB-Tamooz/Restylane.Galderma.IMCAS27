@@ -174,8 +174,9 @@
       box(fxTab, { x: mx(0, 151), y: t - 26, w: 151, h: 228, r: rad });
       const cx = right ? W - 105.3 : 105.3;
       Object.assign(fxCheck.style, { left: cx - 86.9 + 'px', top: t + 84.5 - 77.34 + 'px', width: '173.797px', height: '154.674px' });
-      fxCheck.style.setProperty('--r', `rotate(${mr(-33.65)}deg)`);
-      fxCheck.style.transform = `rotate(${mr(-33.65)}deg)`;
+      // the tick keeps the Figma angle on both sides (mirroring the rotation would turn it into an "L")
+      fxCheck.style.setProperty('--r', `rotate(-33.65deg)`);
+      fxCheck.style.transform = `rotate(-33.65deg)`;
       const txt = $('.fx-text-match'); txt.style.left = mx(266, 573) + 'px'; txt.style.top = t - 89 + 'px'; txt.style.textAlign = right ? 'right' : 'left';
       const mark = wordmark(p, cfg.matchLogoScale);
       fxLogo.replaceChildren(mark);
