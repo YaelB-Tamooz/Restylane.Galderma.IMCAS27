@@ -145,10 +145,10 @@
       Object.assign(fxCheck.style, { left: cx - 86.9 + 'px', top: t + 84.5 - 77.34 + 'px', width: '173.797px', height: '154.674px' });
       fxCheck.style.setProperty('--r', `rotate(${mr(-33.65)}deg)`);
       fxCheck.style.transform = `rotate(${mr(-33.65)}deg)`;
-      const txt = $('.fx-text-match'); txt.style.left = '266px'; txt.style.top = t - 89 + 'px';
+      const txt = $('.fx-text-match'); txt.style.left = mx(266, 573) + 'px'; txt.style.top = t - 89 + 'px'; txt.style.textAlign = right ? 'right' : 'left';
       if (p.matchLogo) {
         fxLogo.src = p.matchLogo.src; fxLogo.alt = p.name;
-        Object.assign(fxLogo.style, { left: '266px', top: t + 173 + 'px', width: p.matchLogo.w + 'px', height: p.matchLogo.h + 'px', visibility: 'visible' });
+        Object.assign(fxLogo.style, { left: mx(266, p.matchLogo.w) + 'px', top: t + 173 + 'px', width: p.matchLogo.w + 'px', height: p.matchLogo.h + 'px', visibility: 'visible' });
       } else fxLogo.style.visibility = 'hidden';
       fx.classList.add('match');
     } else {
@@ -157,7 +157,7 @@
       box(fxTab, { x: tc - 75.5, y: t + 87 - 116, w: 151, h: 232, r: '8px', rot: mr(13.81) });
       Object.assign(fxX.style, { left: xc - 59.99 + 'px', top: t + 90.5 - 59.99 + 'px', width: '119.975px', height: '119.975px' });
       fxX.style.setProperty('--r', 'rotate(0deg)');
-      const txt = $('.fx-text-wrong'); txt.style.left = '276px'; txt.style.top = t - 37 + 'px';
+      const txt = $('.fx-text-wrong'); txt.style.left = mx(276, 516) + 'px'; txt.style.top = t - 37 + 'px'; txt.style.textAlign = right ? 'right' : 'left';
       fx.classList.add('wrong');
     }
     fx.classList.add('on');
