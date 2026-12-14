@@ -1,7 +1,7 @@
 /* Restylane — Find the Match. All px values are Figma design units (screen = 1147.5 × 2040). */
 :root {
   --navy: #052c47;
-  --dim: rgba(5, 44, 71, 0.6);    /* lighter than Figma #052c47d1 (0.82), per review */
+  --dim: rgba(255, 255, 255, 0.3);   /* white frosted overlay (review: Figma navy felt too blue) */
   --ease: cubic-bezier(.22, .8, .24, 1);
 }
 
@@ -38,7 +38,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 #tabs, .game, .timesup-under, .zero { transition: filter .45s var(--ease); }
 #screen[data-state="correct"] :is(#tabs, .game),
 #screen[data-state="wrong"] :is(#tabs, .game),
-#screen[data-state="timesup"] :is(#tabs, .timesup-under, .zero) { filter: blur(5px); }
+#screen[data-state="timesup"] :is(#tabs, .timesup-under, .zero) { filter: blur(9px); }
 .fx         { z-index: 4; }
 .timesup    { z-index: 4; }
 .stop-clock { z-index: 4; }
@@ -161,6 +161,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .fx .fx-icon, .fx .fx-text, .fx .fx-logo, .fx .fx-halo, .fx .fx-tab { display: none; }
 .fx.match .fx-check, .fx.match .fx-text-match, .fx.match .fx-logo, .fx.match .fx-halo, .fx.match .fx-tab,
 .fx.wrong .fx-x, .fx.wrong .fx-text-wrong, .fx.wrong .fx-halo, .fx.wrong .fx-tab { display: block; }
+.fx-logo { position: absolute; }
 .fx-text { font-family: var(--f-display); font-weight: 300; font-size: 120px; line-height: .87; letter-spacing: 3.6px; text-transform: uppercase; }
 .fx-text-match { width: 573px; }
 .fx-text-wrong { width: 516px; }
@@ -214,6 +215,6 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .sum-table { left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s var(--ease) .5s; }
 #screen[data-state="summary2"] .sum-table { opacity: 1; }
 .sum-table img.line { position: absolute; }
-.sum-cell { position: absolute; width: 285px; }
-.sum-cell p { font-family: var(--f-medium); font-weight: 500; font-size: 19px; line-height: 1.1; letter-spacing: .38px; text-transform: uppercase; height: 29px; }
-.sum-cell img { margin-top: 13px; }
+.sum-cell { position: absolute; width: 250px; display: flex; flex-direction: column; justify-content: center; gap: 13px; }
+.sum-cell p { font-family: var(--f-medium); font-weight: 500; font-size: 19px; line-height: 1.1; letter-spacing: .38px; text-transform: uppercase; }
+.sum-cell > :last-child { flex: none; }

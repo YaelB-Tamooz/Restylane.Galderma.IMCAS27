@@ -11,9 +11,9 @@
   const $ = sel => screen.querySelector(sel);
   const byId = Object.fromEntries(cfg.products.map(p => [p.id, p]));
 
-  // Dash centres relative to the frame centre (Figma "Group 2": 9 dashes)
-  const DASHES = [-222.05, -164.91, -107.4, -49.89, 7.25, 64.39, 121.9, 179.41, 236.55];
-  const DASH_W = [49.399, 50.136, 50.136, 50.136, 49.399, 50.136, 50.136, 50.136, 49.399];
+  // Progress dashes span the same width as in Figma ("Group 2": 9 dashes from −246.75 to +261.25
+  // around the card centre, 7.3 gap); the number of dashes follows the round (12, or 16 with the extras).
+  const DASH_SPAN = { from: -246.75, to: 261.25, gap: 7.3 };
 
   // ---------- timers ----------
   let timers = [];
@@ -25,6 +25,7 @@
   cfg.products.forEach(p => {
     const el = document.createElement('div');
     el.className = `tab ${p.side}`;
+    el.dataset.id = p.id;
     el.style.top = p.top + 'px';
     el.style.height = p.height + 'px';
     el.style.setProperty('--c', p.color);
@@ -47,21 +48,48 @@
   const resetDisabled = () => Object.values(tabs).forEach(t => t.classList.remove('disabled', 'shake'));
 
   // ---------- dashes ----------
-  function buildDashes(container, shift) {
+  function buildDashes(container, n, shift) {
     container.innerHTML = '';
-    return DASHES.map((c, i) => {
+    const step = (DASH_SPAN.to - DASH_SPAN.from + DASH_SPAN.gap) / n, w = step - DASH_SPAN.gap;
+    return Array.from({ length: n }, (_, i) => {
       const d = document.createElement('i');
       d.className = 'dash';
-      d.style.width = DASH_W[i] + 'px';
-      d.style.left = (292.5 + 0.25 + c - DASH_W[i] / 2 + (shift || 0)) + 'px';
+      d.style.width = w.toFixed(2) + 'px';
+      d.style.left = (292.75 + DASH_SPAN.from + i * step + (shift || 0)).toFixed(2) + 'px';
       container.appendChild(d);
       return d;
     });
   }
-  const gameDashes = buildDashes($('.card .dashes'));
-  const sumDashes = buildDashes($('.sum-card .dashes'), 4);
+  let gameDashes = [], sumDashes = [];
   const fillDashes = (list, n) => list.forEach((d, i) => d.classList.toggle('done', i < n));
-  screen.querySelectorAll('.total').forEach(e => (e.textContent = cfg.indicationsPerRound));
+  function setTotal(n) {
+    total = n;
+    gameDashes = buildDashes($('.card .dashes'), n);
+    sumDashes = buildDashes($('.sum-card .dashes'), n, -4);
+    screen.querySelectorAll('.total').forEach(e => (e.textContent = n));
+  }
+
+  // ---------- product wordmarks (colour logos from Figma) ----------
+  function wordmark(p, scale) {
+    const L = p.wordmark, w = L.w * scale, h = L.h * scale;
+    let el;
+    if (L.src) { el = new Image(); el.src = L.src; el.alt = p.name; }
+    else {   // no colour logo in Figma yet: lightbox logo filled with the product colour (canvas: works from file://)
+      el = document.createElement('canvas');
+      el.setAttribute('role', 'img'); el.setAttribute('aria-label', p.name);
+      el.width = Math.round(w * 2); el.height = Math.round(h * 2);
+      const img = new Image();
+      img.onload = () => {
+        const c = el.getContext('2d');
+        c.drawImage(img, 0, 0, el.width, el.height);
+        c.globalCompositeOperation = 'source-in';
+        c.fillStyle = p.color; c.fillRect(0, 0, el.width, el.height);
+      };
+      img.src = L.mask;
+    }
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    return el;
+  }
 
   // ---------- state / layers ----------
   const LAYERS = {
@@ -90,7 +118,8 @@
     if (cfg.demoIndication) return cfg.indications.filter(i => i.id === cfg.demoIndication);
     return [...shuffle(cfg.indications.filter(i => i.group === 'main')), ...shuffle(cfg.indications.filter(i => i.group === 'extra'))];
   }
-  let queue = [], index = 0, score = 0, matches = [];
+  let queue = [], index = 0, score = 0, matches = [], total = 0;
+  const mainCount = () => (cfg.demoIndication ? queue.length : cfg.indications.filter(i => i.group === 'main').length);
 
   // ---------- clock ----------
   const pie = $('.timer-pie');
@@ -146,10 +175,10 @@
       fxCheck.style.setProperty('--r', `rotate(${mr(-33.65)}deg)`);
       fxCheck.style.transform = `rotate(${mr(-33.65)}deg)`;
       const txt = $('.fx-text-match'); txt.style.left = mx(266, 573) + 'px'; txt.style.top = t - 89 + 'px'; txt.style.textAlign = right ? 'right' : 'left';
-      if (p.matchLogo) {
-        fxLogo.src = p.matchLogo.src; fxLogo.alt = p.name;
-        Object.assign(fxLogo.style, { left: mx(266, p.matchLogo.w) + 'px', top: t + 173 + 'px', width: p.matchLogo.w + 'px', height: p.matchLogo.h + 'px', visibility: 'visible' });
-      } else fxLogo.style.visibility = 'hidden';
+      const mark = wordmark(p, cfg.matchLogoScale);
+      fxLogo.replaceChildren(mark);
+      const lw = p.wordmark.w * cfg.matchLogoScale;
+      Object.assign(fxLogo.style, { left: mx(266, lw) + 'px', top: t + 173 + 'px', width: lw + 'px' });
       fx.classList.add('match');
     } else {
       const hc = right ? W - 86.1 : 86.1, tc = right ? W - 79.5 : 79.5, xc = right ? W - 105.4 : 105.4;
@@ -221,6 +250,7 @@
 
   function startGame() {
     queue = buildQueue(); index = 0; score = 0; matches = [];
+    setTotal(mainCount());
     num.textContent = String(T.roundSeconds).padStart(2, '0'); drawPie(1);
     setTabs('game');
     go('game');
@@ -231,6 +261,7 @@
 
   function showIndication() {
     current = queue[index];
+    if (index >= total) setTotal(queue.length);   // the player finished the 12: the 4 extras join the round
     resetDisabled();
     const el = $('.indication');
     el.textContent = current.label;
@@ -289,7 +320,7 @@
       showTab();
       fx.classList.remove('on');
       index++;
-      if (index >= queue.length) { stopClock(); timesUp(); return; }   // demo build / list exhausted
+      if (index >= queue.length) { stopClock(); timesUp(); return; }   // every indication answered
       setTabs('game');
       go('game');
       Lights.allOn();
@@ -319,13 +350,15 @@
     later(screensaver, T.summaryResetMs);
   }
 
-  // Matches table (Figma "SUMMARY" second frame): 2 columns, rows of 137px
+  // Matches table (Figma "SUMMARY" second frame): 2 columns, rows of 137px.
+  // With more matches the rows get shorter so the table always ends above PLAY AGAIN.
   function buildTable() {
     const t = $('.sum-table');
     t.innerHTML = '';
     if (!matches.length) return;
     const rows = Math.ceil(matches.length / 2);
-    const top = 890, rowH = 137, left = 279, colW = 293, tableW = 585;
+    const top = 890, left = 279, colW = 293, tableW = 585, maxH = 1580 - top;
+    const rowH = Math.min(137, maxH / rows);
     const add = (src, x, y, w, rot) => {
       const img = new Image(); img.src = src; img.className = 'line'; img.alt = '';
       Object.assign(img.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: '1px' });
@@ -338,10 +371,10 @@
       const cell = document.createElement('div');
       cell.className = 'sum-cell';
       cell.style.left = left + 27 + (i % 2) * 291 + 'px';
-      cell.style.top = top + 30 + Math.floor(i / 2) * rowH + 'px';
+      cell.style.top = top + Math.floor(i / 2) * rowH + 'px';
+      cell.style.height = rowH + 'px';
       const label = document.createElement('p'); label.textContent = m.indication.label; cell.appendChild(label);
-      const L = m.product.summaryLogo;
-      if (L) { const img = new Image(); img.src = L.src; img.alt = m.product.name; img.width = L.w; img.height = L.h; cell.appendChild(img); }
+      cell.appendChild(wordmark(m.product, 1));
       t.appendChild(cell);
     });
   }
