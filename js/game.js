@@ -168,21 +168,38 @@
   let current = null;    // current indication
   let hidden = null;     // tab hidden while its feedback copy is shown
 
+  // Screensaver: slow alternating wave on the tab widths (width range from the Figma screensaver/countdown frames)
+  let waveRaf = 0;
+  function startWave() {
+    stopWave();
+    const W = cfg.waveTabs;
+    const order = cfg.products.slice().sort((a, b) => a.top - b.top);
+    const t0 = performance.now();
+    $('#tabs').classList.add('wave');
+    const frame = now => {
+      const t = (now - t0) / W.periodMs * 2 * Math.PI;
+      order.forEach((p, i) => {
+        const phase = i * W.phaseStep + (p.side === 'right' ? Math.PI : 0);   // left and right alternate
+        const max = W.max[p.side], mid = (W.min + max) / 2, amp = (max - W.min) / 2;
+        tabs[p.id].style.width = (mid + amp * Math.sin(t + phase)).toFixed(1) + 'px';
+      });
+      waveRaf = requestAnimationFrame(frame);
+    };
+    waveRaf = requestAnimationFrame(frame);
+  }
+  function stopWave() { cancelAnimationFrame(waveRaf); $('#tabs').classList.remove('wave'); }
+
   function screensaver() {
     clearAll(); stopClock(); busy = false;
     resetDisabled(); setTabs('idle');
     go('screensaver');
     Lights.resetClock();
-    let step = 0;
-    Lights.chase(cfg.chaseOrder, T.idleChaseMs, id => {
-      Object.entries(tabs).forEach(([k, el]) => el.classList.toggle('glow', k === id));
-      step++;
-      if (step % 2 === 0) cfg.products.forEach(p => (tabs[p.id].style.width = (step % 4 === 0 ? p.w.idle : p.w.countdown) + 'px'));
-    });
+    startWave();
+    Lights.chase(cfg.chaseOrder, T.idleChaseMs);
   }
 
   function onboarding() {
-    clearAll();
+    clearAll(); stopWave();
     setTabs('idle');
     go('onboarding');
     Lights.allOff();

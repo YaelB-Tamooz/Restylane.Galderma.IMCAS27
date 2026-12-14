@@ -34,6 +34,11 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .timesup-under { z-index: 2; }
 .zero       { z-index: 2; }
 #overlay    { position: absolute; inset: 0; z-index: 3; background: var(--dim); opacity: 0; transition: opacity .45s var(--ease); pointer-events: none; }
+/* blur everything under the overlay */
+#tabs, .game, .timesup-under, .zero { transition: filter .45s var(--ease); }
+#screen[data-state="correct"] :is(#tabs, .game),
+#screen[data-state="wrong"] :is(#tabs, .game),
+#screen[data-state="timesup"] :is(#tabs, .timesup-under, .zero) { filter: blur(14px); }
 .fx         { z-index: 4; }
 .timesup    { z-index: 4; }
 .stop-clock { z-index: 4; }
@@ -42,6 +47,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 /* ---------- Tabs (on-screen product markers, next to each physical lightbox) ---------- */
 .tab { position: absolute; height: 203px; width: 140px; transition: width .7s var(--ease), opacity .4s; }
 .tab .fill { position: absolute; inset: 0; background: var(--c); transition: opacity .4s; }
+#tabs.wave .tab { transition: opacity .4s; }
 .tab.left  { left: 0; }
 .tab.left  .fill { border-radius: 0 8.5px 8.5px 0; }
 .tab.right { right: 0; }

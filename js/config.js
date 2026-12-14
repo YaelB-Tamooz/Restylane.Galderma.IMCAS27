@@ -72,6 +72,9 @@ FTM.config = {
               logo: { src: 'assets/logos/skinboosters-vital.png', x: 2155.29, y: 2047.43, w: 255.91, h: 56.912, rot: false } } },
   ],
 
+  // Screensaver wave on the on-screen tabs (widths from the Figma screensaver frame)
+  waveTabs: { min: 40, max: { left: 214, right: 159 }, periodMs: 5000, phaseStep: 0.9 },
+
   // Order of the screensaver chase (around the screen).
   chaseOrder: ['defyne', 'volyme', 'kysse', 'refyne', 'skinboosters', 'eyelight', 'classyc', 'lyft', 'shaype'],
 
