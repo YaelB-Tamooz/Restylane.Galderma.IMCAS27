@@ -116,10 +116,12 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function buildQueue() {
     if (cfg.demoIndication) return cfg.indications.filter(i => i.id === cfg.demoIndication);
-    return [...shuffle(cfg.indications.filter(i => i.group === 'main')), ...shuffle(cfg.indications.filter(i => i.group === 'extra'))];
+    // 10 per game maximum (Figma counter 1/10), drawn at random from the 12 main indications.
+    // The 4 extra indications stay in config.js but are not played.
+    return shuffle(cfg.indications.filter(i => i.group === 'main')).slice(0, cfg.perGame);
   }
   let queue = [], index = 0, score = 0, matches = [], total = 0;
-  const mainCount = () => (cfg.demoIndication ? queue.length : cfg.indications.filter(i => i.group === 'main').length);
+  const mainCount = () => (cfg.demoIndication ? queue.length : cfg.perGame);
 
   // ---------- clock ----------
   const pie = $('.timer-pie');
@@ -242,10 +244,28 @@
     const digit = $('.cd-digit');
     [3, 2, 1].forEach((n, i) => later(() => {
       digit.textContent = n;
+      digit.style.marginLeft = inkOffset(digit, String(n)) + 'px';   // centre the drawn digit, not its glyph box ("1" is lopsided)
       digit.classList.remove('pop'); void digit.offsetWidth; digit.classList.add('pop');
       Lights.blinkAll(3, 90, 90, 'on');
     }, i * T.countdownStepMs));
     later(startGame, 3 * T.countdownStepMs);
+  }
+
+  // Optical centre of a digit: horizontal centre of its ink (pixel weighted), so a "1" with a long flag still looks centred
+  const inkCanvas = document.createElement('canvas'), inkCtx = inkCanvas.getContext('2d', { willReadFrequently: true });
+  function inkOffset(el, text) {
+    const cs = getComputedStyle(el), size = 200, k = parseFloat(cs.fontSize) / size;
+    const font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    inkCtx.font = font;
+    const w = Math.ceil(inkCtx.measureText(text).width) + 40;
+    inkCanvas.width = w; inkCanvas.height = size * 1.4;
+    inkCtx.font = font; inkCtx.textBaseline = 'top'; inkCtx.fillText(text, 20, 0);
+    const d = inkCtx.getImageData(0, 0, w, inkCanvas.height).data;
+    let sum = 0, mx = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i]) { const x = ((i - 3) / 4) % w; sum += d[i]; mx += d[i] * x; }
+    if (!sum) return 0;
+    const adv = inkCtx.measureText(text).width;
+    return (20 + adv / 2 - mx / sum) * k;   // shift so the ink centre sits on the box centre
   }
 
   function startGame() {
@@ -261,7 +281,6 @@
 
   function showIndication() {
     current = queue[index];
-    if (index >= total) setTotal(queue.length);   // the player finished the 12: the 4 extras join the round
     resetDisabled();
     const el = $('.indication');
     el.textContent = current.label;

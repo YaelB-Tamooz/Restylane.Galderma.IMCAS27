@@ -114,6 +114,7 @@ FTM.config = {
 
   // Set to an indication id (e.g. 'lip-enhancement') to play only that one, for demos.
   demoIndication: null,
+  perGame: 10,             // indications per game (Figma: 1/10), picked at random from the 12 main ones
 
   // Scale of the colour wordmarks on the "It's a match!" overlay (Figma: Kysse 309 × 59 vs 122 × 23.3 in the table)
   matchLogoScale: 2.53,

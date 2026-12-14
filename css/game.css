@@ -1,7 +1,7 @@
 /* Restylane — Find the Match. All px values are Figma design units (screen = 1147.5 × 2040). */
 :root {
   --navy: #052c47;
-  --dim: rgba(255, 255, 255, 0.3);   /* white frosted overlay (review: Figma navy felt too blue) */
+  --dim: rgba(5, 44, 71, 0.3);   /* light navy wash over a 9px blur (review: white too washed out, 0.6 navy too blue) */
   --ease: cubic-bezier(.22, .8, .24, 1);
 }
 
@@ -120,7 +120,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 @keyframes ripple { 0%, 30% { opacity: 0; transform: scale(.5); } 45% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
 
 /* ---------- Countdown ---------- */
-.cd-digit { left: calc(50% - 261.75px); top: 835px; width: 449px; height: 525px; font-family: var(--f-light); font-weight: 300; font-size: 800px;
+.cd-digit { left: calc(50% - 300px); top: 835px; width: 600px; text-align: center; height: 525px; font-family: var(--f-light); font-weight: 300; font-size: 800px;
   line-height: .91; text-transform: uppercase; }
 .cd-digit.pop { animation: pop .9s var(--ease) both; }
 @keyframes pop { 0% { opacity: 0; transform: scale(1.35); } 25% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(.92); } }
