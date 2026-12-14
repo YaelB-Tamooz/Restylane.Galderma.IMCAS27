@@ -86,14 +86,17 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .btn span { margin-right: -13.626px; } /* compensate trailing letter-spacing so the word is centred */
 .btn-play { top: 1307px; }
 .btn:active { transform: scale(.97); }
-/* wave rings around the buttons: 3 stacked bands grow out together, fade, repeat */
-.btn::before { content: ''; position: absolute; inset: 0; border-radius: 17px; pointer-events: none;
-  animation: ringWave 1.6s cubic-bezier(.25,.6,.35,1) infinite; }
+/* wave rings around the buttons: 3 rings emitted in turn, each grows and fades out,
+   offset by a third of the cycle so the wave is always on and loops seamlessly */
+.btn .ring { position: absolute; inset: 0; border-radius: 17px; pointer-events: none;
+  animation: ringWave 4.5s linear infinite; }
+.btn .ring:nth-child(2) { animation-delay: -1.5s; }
+.btn .ring:nth-child(3) { animation-delay: -3s; }
 @keyframes ringWave {
-  0%   { box-shadow: 0 0 0 0 rgba(255,255,255,.4), 0 0 0 0 rgba(255,255,255,.22), 0 0 0 0 rgba(255,255,255,.1); }
-  60%  { box-shadow: 0 0 0 20px rgba(255,255,255,.3), 0 0 0 40px rgba(255,255,255,.16), 0 0 0 60px rgba(255,255,255,.07); }
-  100% { box-shadow: 0 0 0 24px rgba(255,255,255,0), 0 0 0 48px rgba(255,255,255,0), 0 0 0 72px rgba(255,255,255,0); }
+  from { box-shadow: 0 0 0 0 rgba(255,255,255,.32); }
+  to   { box-shadow: 0 0 0 66px rgba(255,255,255,0); }
 }
+
 
 
 .screensaver.on .ss-title span, .screensaver.on .ss-copy, .screensaver.on .btn-play { animation: rise .9s var(--ease) both; }
