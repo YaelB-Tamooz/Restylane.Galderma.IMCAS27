@@ -128,7 +128,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .countdown.on .cd-msg { animation: rise .7s var(--ease) both; }
 
 /* ---------- Game HUD ---------- */
-.timer-num { left: calc(50% - 200.7px); top: 174.49px;  /* digits centred on the clock face */ width: 353.574px; height: 181.508px; font-family: var(--f-light); font-weight: 300;
+.timer-num { left: calc(50% + 79.72px - 60px - 353.574px); top: 174.49px;  /* right-aligned: fixed 60px gap to the clock, whatever the digits */ width: 353.574px; text-align: right; height: 181.508px; font-family: var(--f-light); font-weight: 300;
   font-size: 222.426px; line-height: .91; text-transform: uppercase; font-variant-numeric: tabular-nums; }
 .timer-clock { left: calc(50% + 159.11px - 79.388px); top: 170px; width: 158.776px; height: 185.61px; }
 .timer-clock svg { display: block; }
