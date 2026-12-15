@@ -1,15 +1,13 @@
 /*
- * Brand fonts used in Figma: Gotham Light, Gotham Medium,
- * Neue Haas Grotesk Display Pro 45 Light, Segma SemiBold.
- * Gotham Light is in assets/fonts/ (supplied by the agency). Drop the other licensed files into assets/fonts/ with these names and they are used automatically.
- * Until then an interim open-source font (Montserrat) is used.
+ * All text is Gotham (client decision). Titles use Gotham Light; body copy and buttons use Gotham Medium.
+ * Gotham Light is in assets/fonts/. Until Gotham-Medium.woff2 is supplied, the Medium styles use the Gotham Light file.
  */
 @font-face { font-family: 'FTM Gotham Light';  font-weight: 100 900;
   src: local('Gotham Light'), local('Gotham-Light'), url('../assets/fonts/Gotham-Light.otf') format('opentype'),
        url('../assets/fonts/fallback/montserrat-latin.woff2') format('woff2'); }
 @font-face { font-family: 'FTM Gotham Medium'; font-weight: 100 900;
   src: local('Gotham Medium'), local('Gotham-Medium'), url('../assets/fonts/Gotham-Medium.woff2') format('woff2'),
-       url('../assets/fonts/fallback/montserrat-latin.woff2') format('woff2'); }
+       url('../assets/fonts/Gotham-Light.otf') format('opentype'); }
 @font-face { font-family: 'FTM Display Light'; font-weight: 100 900;
   src: local('Neue Haas Grotesk Display Pro 45 Light'), local('NHaasGroteskDSPro-45Lt'),
        url('../assets/fonts/NeueHaasDisplay-Light.woff2') format('woff2'); }
@@ -20,6 +18,6 @@
 :root {
   --f-light:   'FTM Gotham Light', 'Montserrat', sans-serif;
   --f-medium:  'FTM Gotham Medium', 'Montserrat', sans-serif;
-  --f-display: 'FTM Display Light', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --f-button:  'FTM Segma', 'Montserrat', sans-serif;
+  --f-display: 'FTM Gotham Light', 'Montserrat', sans-serif;
+  --f-button:  'FTM Gotham Medium', 'Montserrat', sans-serif;
 }

@@ -17,7 +17,7 @@ Open `index.html` in Chrome (double-click works).
 - `js/lights.js`: lightbox commands (simulated in the browser; Arduino later). See `docs/LIGHTS.md`
 - `js/wall.js`: screen scaling and wall preview
 - `assets/`: exported from Figma (SVGs, product logos)
-- `assets/fonts/`: brand fonts (see `css/fonts.css`). Gotham Light is in use; the other brand fonts still fall back to Montserrat until supplied. `Juana-ExtraLight.otf` is stored for later and not used yet.
+- `assets/fonts/`: brand fonts (see `css/fonts.css`). All text is Gotham: titles in Gotham Light, body copy and buttons in Gotham Medium (uses the Gotham Light file until `Gotham-Medium.woff2` is supplied). `Juana-ExtraLight.otf` is stored for later and not used yet.
 
 ## Current build
 
