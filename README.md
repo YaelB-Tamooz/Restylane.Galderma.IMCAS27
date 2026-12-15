@@ -8,7 +8,8 @@ Plain HTML/CSS/JS, no build step, runs offline.
 Open `index.html` in Chrome (double-click works).
 
 - **Screen mode** (default): `index.html`, fullscreen on the 55" panel (F11 / kiosk mode).
-- **Wall preview**: `index.html?view=wall` (or `index.html#wall`) shows the screen inside the wall with the lightboxes animated, plus a live log of lightbox commands.
+- **Kiosk**: `index.html?kiosk` hides the "Wall view" button for the real panel.
+- **Wall preview**: the "Wall view" button (top left), or `index.html?view=wall` (or `index.html#wall`) shows the screen inside the wall with the lightboxes animated, plus a live log of lightbox commands.
 
 ## Files
 

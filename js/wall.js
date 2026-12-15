@@ -1,5 +1,6 @@
 /*
- * View setup: screen only (default, for the 55" panel) or wall preview (?view=wall).
+ * View setup: screen only (default, for the 55" panel) or wall preview (?view=wall, or the "Wall view" button).
+ * On the real panel open index.html?kiosk to hide the "Wall view" button.
  * In wall preview the lightboxes from the Figma storyboard are drawn around the screen
  * and driven by FTM.Lights, exactly like the physical ones will be.
  */
@@ -74,6 +75,7 @@ FTM.View = (function () {
   }
 
   if (isWall) buildWall();
+  else if (!new URLSearchParams(location.search).has('kiosk')) document.getElementById('viewbtn').hidden = false;
   window.addEventListener('resize', fit);
   fit();
   return { isWall };
