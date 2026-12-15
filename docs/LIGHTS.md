@@ -35,7 +35,7 @@ Any new command cancels the previous pattern.
 | Onboarding | `ALL_OFF` | "All lightboxes off" |
 | Countdown, on each 3 / 2 / 1 | `FLASH_ALL {onMs:800}` | On when the number appears, off when it disappears (Yael) |
 | Game | `ALL_ON` | "Lightboxes on" |
-| Wrong answer (3 s freeze) | `BLINK_ALL {times:2, onMs:350, offMs:350, then:on}` | "All lightboxes blink twice" |
+| Wrong answer ("Try again" 2 s) | `BLINK_ALL {times:2, onMs:350, offMs:350, then:on}` | "All lightboxes blink twice" |
 | Correct answer | `ONLY {id of the product}` | "Correct lightbox on" |
 | Next indication | `ALL_ON` | |
 | Time's up | `ALL_OFF` | "Lightbox off" |

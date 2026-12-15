@@ -18,7 +18,7 @@ Project brief and decisions log. **Status: pre-build** (waiting on final Figma, 
 ## Core game rules
 - Random indication, no repeats until list exhausted.
 - Player taps the matching product. **+1 point per correct match.** No penalty for wrong answers.
-- **Wrong**: tapped product shakes, wrong overlay (Figma) shows, screen **freezes 3 s** while lightboxes blink; **timer keeps counting down** during the freeze. Product greyed/disabled for this indication.
+- **Wrong**: tapped product shakes, wrong overlay (Figma) shows, "Try again" shows **2 s** while lightboxes blink; **timer keeps counting down**. **Correct**: "It's a match" shows **2 s** and the **timer pauses** (Yael, 15 Dec). Product greyed/disabled for this indication.
 - **Correct**: "Correct!" state, product highlighted, matching physical lightbox lights up (~1.2 s, to be confirmed against design), then next indication.
 - Taps are ignored during the freeze and transitions.
 

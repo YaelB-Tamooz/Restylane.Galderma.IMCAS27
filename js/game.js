@@ -135,11 +135,12 @@
     const large = f > 0.5 ? 1 : 0;
     pie.setAttribute('d', `M${CX} ${CY}L${CX} ${CY - R}A${R} ${R} 0 ${large} 0 ${x.toFixed(3)} ${y.toFixed(3)}Z`);
   }
-  let endAt = 0, raf = 0, running = false;
+  let endAt = 0, raf = 0, running = false, pausedAt = 0;
   function startClock() {
-    endAt = performance.now() + T.roundSeconds * 1000; running = true;
+    endAt = performance.now() + T.roundSeconds * 1000; running = true; pausedAt = 0;
     const tick = () => {
       if (!running) return;
+      if (pausedAt) { raf = requestAnimationFrame(tick); return; }   // clock held (correct answer)
       const left = Math.max(0, endAt - performance.now()) / 1000;
       num.textContent = String(Math.ceil(left)).padStart(2, '0');
       drawPie(left / T.roundSeconds);
@@ -148,7 +149,9 @@
     };
     tick();
   }
-  function stopClock() { running = false; cancelAnimationFrame(raf); }
+  function stopClock() { running = false; pausedAt = 0; cancelAnimationFrame(raf); }
+  function pauseClock() { if (!pausedAt) pausedAt = performance.now(); }
+  function resumeClock() { if (pausedAt) { endAt += performance.now() - pausedAt; pausedAt = 0; } }
 
   // ---------- feedback (correct / wrong) ----------
   const fx = $('.fx');
@@ -313,7 +316,7 @@
       setTabs('big', { glow: true });
       placeFx(p, 'wrong');
       go('wrong');
-    }, 450);
+    }, T.wrongDelayMs);
     later(() => {
       if (!running) return;
       showTab();
@@ -323,7 +326,7 @@
       setTabs('game');
       go('game');
       busy = false;
-    }, T.wrongFreezeMs);
+    }, T.wrongDelayMs + T.wrongMs);
   }
 
   function correct(id) {
@@ -335,8 +338,10 @@
     placeFx(p, 'match');
     go('correct');
     Lights.only(id);
+    pauseClock();                       // time stops while "It's a match" is shown
     later(() => {
       if (!running) return;
+      resumeClock();
       showTab();
       fx.classList.remove('on');
       index++;

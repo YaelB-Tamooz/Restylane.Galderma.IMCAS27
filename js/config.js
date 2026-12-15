@@ -16,8 +16,9 @@ FTM.config = {
     roundSeconds: 30,          // whole session, not per indication
     onboardingMs: 3000,        // TBC with design
     countdownStepMs: 1000,     // 3 · 2 · 1
-    wrongFreezeMs: 3000,       // screen freezes, timer keeps running
-    correctMs: 1200,           // "It's a match!" overlay
+    wrongDelayMs: 450,         // tab shakes before the "Try again" overlay
+    wrongMs: 2000,             // "Try again" overlay (screen frozen, timer keeps running)
+    correctMs: 2000,           // "It's a match!" overlay (timer paused)
     timesUpMs: 2500,           // "Time's up!" before summary
     summaryStepMs: 2500,       // summary (score) → summary (score + matches table)
     summaryResetMs: 10000,     // auto-reset to screensaver from the summary
