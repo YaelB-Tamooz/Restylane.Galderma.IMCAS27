@@ -86,16 +86,17 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .btn span { margin-right: -13.626px; } /* compensate trailing letter-spacing so the word is centred */
 .btn-play { top: 1307px; }
 .btn:active { transform: scale(.97); }
-/* wave rings around the buttons: 3 rings emitted in turn, each grows and fades out,
-   offset by a third of the cycle so the wave is always on and loops seamlessly */
-.btn .ring { position: absolute; inset: 0; border-radius: 17px; pointer-events: none;
-  animation: ringWave 4.5s linear infinite; }
-.btn .ring:nth-child(2) { animation-delay: -1.5s; }
-.btn .ring:nth-child(3) { animation-delay: -3s; }
-@keyframes ringWave {
-  from { box-shadow: 0 0 0 0 rgba(255,255,255,.32); }
-  to   { box-shadow: 0 0 0 66px rgba(255,255,255,0); }
-}
+/* border trace around the buttons: a point of light runs around a faint track, continuously (3s per lap) */
+@property --trace { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.btn .ring { position: absolute; inset: -18px; border-radius: 30px; pointer-events: none; }
+.btn .ring:nth-child(1) { padding: 8px;
+  background: conic-gradient(from var(--trace), transparent 0 62%, rgba(255,255,255,.15) 75%, #fff 88%, transparent 90%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: trace 3s linear infinite; }
+.btn .ring:nth-child(2) { box-shadow: inset 0 0 0 3px rgba(255,255,255,.18); }
+.btn .ring:nth-child(3) { display: none; }
+@keyframes trace { to { --trace: 360deg; } }
 
 
 
@@ -127,7 +128,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .countdown.on .cd-msg { animation: rise .7s var(--ease) both; }
 
 /* ---------- Game HUD ---------- */
-.timer-num { left: calc(50% - 244.7px); top: 174.49px;  /* digits centred on the clock face */ width: 353.574px; height: 181.508px; font-family: var(--f-light); font-weight: 300;
+.timer-num { left: calc(50% - 200.7px); top: 174.49px;  /* digits centred on the clock face */ width: 353.574px; height: 181.508px; font-family: var(--f-light); font-weight: 300;
   font-size: 222.426px; line-height: .91; text-transform: uppercase; font-variant-numeric: tabular-nums; }
 .timer-clock { left: calc(50% + 159.11px - 79.388px); top: 170px; width: 158.776px; height: 185.61px; }
 .timer-clock svg { display: block; }

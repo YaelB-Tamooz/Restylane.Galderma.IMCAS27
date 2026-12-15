@@ -17,7 +17,7 @@ Open `index.html` in Chrome (double-click works).
 - `js/lights.js`: lightbox commands (simulated in the browser; Arduino later). See `docs/LIGHTS.md`
 - `js/wall.js`: screen scaling and wall preview
 - `assets/`: exported from Figma (SVGs, product logos)
-- `assets/fonts/`: put the licensed brand fonts here (see `css/fonts.css`); Montserrat is an interim stand-in
+- `assets/fonts/`: brand fonts (see `css/fonts.css`). Gotham Light is in use; the other brand fonts still fall back to Montserrat until supplied. `Juana-ExtraLight.otf` is stored for later and not used yet.
 
 ## Current build
 
