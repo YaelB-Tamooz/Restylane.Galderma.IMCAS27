@@ -247,7 +247,7 @@
       digit.textContent = n;
       digit.style.marginLeft = inkOffset(digit, String(n)) + 'px';   // centre the drawn digit, not its glyph box ("1" is lopsided)
       digit.classList.remove('pop'); void digit.offsetWidth; digit.classList.add('pop');
-      Lights.flashAll(500);   // lights flash on with each number, off before the next
+      Lights.flashAll(800);   // on while the number is shown (pop animation .9s, fading out from .72s)
     }, i * T.countdownStepMs));
     later(startGame, 3 * T.countdownStepMs);
   }
