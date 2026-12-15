@@ -79,7 +79,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
   line-height: .9; letter-spacing: 5.94px; text-transform: uppercase; }
 .ss-title span { display: block; }
 .ss-copy { left: calc(50% - 330.75px); top: 1020px; width: 669px; font-family: var(--f-medium); font-weight: 500; font-size: 43.5px;
-  line-height: 1.46; text-transform: uppercase; text-shadow: 0 4.25px 4.25px rgba(0,0,0,.25); }
+  line-height: 1.46; text-transform: uppercase; }
 .btn { position: absolute; width: 663px; height: 203px; left: calc(50% - 0.25px - 331.5px); background: #fff; border-radius: 17px;
   display: flex; align-items: center; justify-content: center; color: var(--navy);
   font-family: var(--f-button); font-weight: 600; font-size: 68.13px; letter-spacing: 13.626px; line-height: 1.5; text-transform: uppercase; }
