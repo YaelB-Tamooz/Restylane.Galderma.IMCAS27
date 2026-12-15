@@ -9,7 +9,7 @@ Open `index.html` in Chrome (double-click works).
 
 - **Screen mode** (default): `index.html`, fullscreen on the 55" panel (F11 / kiosk mode).
 - **Kiosk**: `index.html?kiosk` hides the "Wall view" button for the real panel.
-- **Wall preview**: the "Wall view" button (top left), or `index.html?view=wall` (or `index.html#wall`) shows the screen inside the wall with the lightboxes animated, plus a live log of lightbox commands.
+- **Wall preview**: the "Wall view" button (top left), or `index.html?view=wall` (or `index.html#wall`) shows the screen inside the wall with the lightboxes animated. Lightbox commands are logged to the browser console.
 
 ## Files
 

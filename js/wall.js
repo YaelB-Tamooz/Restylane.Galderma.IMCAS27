@@ -12,7 +12,7 @@ FTM.View = (function () {
   const viewport = document.getElementById('viewport');
 
   function fit() {
-    const vw = window.innerWidth - (isWall ? 330 : 0), vh = window.innerHeight;
+    const vw = window.innerWidth, vh = window.innerHeight;
     if (isWall) {
       const canvas = document.getElementById('wall-canvas');
       const s = Math.min(vw / cfg.wall.width, vh / cfg.wall.height);
@@ -61,16 +61,11 @@ FTM.View = (function () {
       Object.entries(state).forEach(([id, on]) => els[id].forEach(e => e.classList.toggle('on', on)));
     });
 
-    // Dev bar + command log
+    // Dev bar. Lightbox commands go to the browser console (for the Arduino team).
     document.getElementById('devbar').hidden = false;
-    const log = document.getElementById('lightlog');
-    log.hidden = false;
     FTM.Lights.onCommand(c => {
-      const li = document.createElement('li');
       const args = Object.keys(c.args).length ? ' ' + JSON.stringify(c.args) : '';
-      li.innerHTML = `<b>${(c.ms / 1000).toFixed(2)}s</b>${c.name}${args}`;
-      log.prepend(li);
-      while (log.children.length > 80) log.lastChild.remove();
+      console.log(`[lights] ${(c.ms / 1000).toFixed(2)}s ${c.name}${args}`);
     });
   }
 
