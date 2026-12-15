@@ -7,6 +7,7 @@
  *   ALL_OFF · ALL_ON · ONLY {id}
  *   CHASE {order, intervalMs}            one lightbox at a time, looping
  *   BLINK_ALL {times, onMs, offMs, then} all lightboxes blink, then 'on' | 'off'
+ *   FLASH_ALL {onMs}                     all lightboxes on now, off after onMs
  *   PATTERN {sets, intervalMs}           alternate between sets of lightboxes, looping
  */
 FTM.Lights = (function () {
@@ -67,6 +68,12 @@ FTM.Lights = (function () {
         later(() => apply(all(true)), t);  t += onMs;
       }
       later(() => apply(all(then === 'on')), t);
+    },
+
+    flashAll(onMs) {
+      clearTimers(); emit('FLASH_ALL', { onMs });
+      apply(all(true));
+      later(() => apply(all(false)), onMs);
     },
 
     pattern(sets, intervalMs) {
