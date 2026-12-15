@@ -247,7 +247,7 @@
       digit.textContent = n;
       digit.style.marginLeft = inkOffset(digit, String(n)) + 'px';   // centre the drawn digit, not its glyph box ("1" is lopsided)
       digit.classList.remove('pop'); void digit.offsetWidth; digit.classList.add('pop');
-      Lights.blinkAll(3, 90, 90, 'on');
+      Lights.blinkAll(1, 700, 300, 'on');   // one blink per number (once per second)
     }, i * T.countdownStepMs));
     later(startGame, 3 * T.countdownStepMs);
   }

@@ -32,7 +32,7 @@ Any new command cancels the previous pattern.
 |---|---|---|
 | Screensaver | `CHASE` order defyne → volyme → kysse → refyne → skinboosters → eyelight → classyc → lyft → shaype, 1000 ms | "Looping animation per 1 sec – one by one" |
 | Onboarding | `ALL_OFF` | "All lightboxes off" |
-| Countdown, on each 3 / 2 / 1 | `BLINK_ALL {times:3, onMs:90, offMs:90, then:on}` | "All lightboxes blink fast per number appearance" |
+| Countdown, on each 3 / 2 / 1 | `BLINK_ALL {times:1, onMs:700, offMs:300, then:on}` | One blink per number, once per second (Yael) |
 | Game | `ALL_ON` | "Lightboxes on" |
 | Wrong answer (3 s freeze) | `BLINK_ALL {times:2, onMs:350, offMs:350, then:on}` | "All lightboxes blink twice" |
 | Correct answer | `ONLY {id of the product}` | "Correct lightbox on" |
