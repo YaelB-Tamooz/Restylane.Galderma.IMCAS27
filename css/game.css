@@ -78,7 +78,8 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .ss-title { left: calc(50% - 337.75px); top: 434px; width: 701px; font-family: var(--f-display); font-weight: 300; font-size: 198px;
   line-height: .9; letter-spacing: 5.94px; text-transform: uppercase; }
 .ss-title span { display: block; }
-.ss-copy { left: calc(50% - 330.75px); top: 1020px; width: 669px; font-family: var(--f-medium); font-weight: 500; font-size: 43.5px;
+.ss-copy sup { font-size: .6em; line-height: 0; vertical-align: .9em; margin-left: .05em; }
+.ss-copy { left: calc(50% - 330.75px); top: 1020px; width: 740px; white-space: nowrap; /* 3 fixed lines */ font-family: var(--f-medium); font-weight: 500; font-size: 39.5px;
   line-height: 1.46; text-transform: uppercase; }
 .btn { position: absolute; width: 663px; height: 203px; left: calc(50% - 0.25px - 331.5px); background: #fff; border-radius: 17px;
   display: flex; align-items: center; justify-content: center; color: var(--navy);
