@@ -68,6 +68,7 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .watermark { position: absolute; left: calc(50% + 0.49px - 199.72px); top: 112px; width: 399.449px; height: 470.489px;
   opacity: 0; transition: opacity .6s var(--ease); }
 #screen[data-state="screensaver"] .watermark,
+#screen[data-state="onboarding"] .watermark,
 #screen[data-state="countdown"] .watermark { opacity: 1; }
 
 /* ---------- Common text ---------- */
@@ -113,8 +114,10 @@ button { border: 0; background: none; font: inherit; cursor: pointer; }
 .ob-circle { left: 39px; top: 615px; width: 99.6083px; height: 98.4225px; }
 .ob-hand { left: calc(123.9px - 97.556px); top: calc(781.7px - 128.108px); width: 195.112px; height: 256.216px; transform: rotate(-4.74deg); transform-origin: 30% 20%; }
 .ob-hand img { width: 100%; height: 100%; }
-.ob-copy { left: calc(50% - 311.75px); top: 720px; width: 386px; font-family: var(--f-medium); font-weight: 500; font-size: 50px;
-  line-height: 1.29; letter-spacing: -0.5px; text-transform: uppercase; }
+.ob-copy { left: 252px; top: 640px; width: 780px; white-space: nowrap; /* fixed lines, clear of the hand and the right tabs */ font-family: var(--f-medium); font-weight: 500;
+  font-size: 37.5px; line-height: 1.5; text-transform: uppercase; }
+.ob-copy sup { font-size: .6em; line-height: 0; vertical-align: .9em; margin-left: .05em; }
+.ob-copy .ob-sub { font-size: 26.3px; margin-top: 44px; }
 .onboarding.on .ob-copy { animation: rise .8s var(--ease) .2s both; }
 .onboarding.on .ob-hand { animation: tap 1.2s var(--ease) infinite; }
 .onboarding.on .ob-circle { animation: ripple 1.2s var(--ease) infinite; }
